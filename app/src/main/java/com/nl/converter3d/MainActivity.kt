@@ -18,6 +18,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -26,20 +27,31 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nl.converter3d.ui.theme.NL3DTheme
 import com.nl.converter3d.utils.ModelFormat
+import com.nl.converter3d.utils.formatSize
+import com.nl.converter3d.viewer.HtmlSceneScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             NL3DTheme {
-                HomeScreen(contentResolver)
+                AppRoot(contentResolver)
             }
         }
+    }
+}
+
+@Composable
+fun AppRoot(resolver: ContentResolver) {
+    var showScene by remember { mutableStateOf(false) }
+    if (showScene) {
+        HtmlSceneScreen(onBack = { showScene = false })
+    } else {
+        HomeScreen(resolver, onOpenScene = { showScene = true })
     }
 }
 
@@ -59,18 +71,9 @@ private fun readModelInfo(resolver: ContentResolver, uri: Uri): ImportedModel {
     return ImportedModel(name, size, ModelFormat.fromFileName(name))
 }
 
-private fun formatSize(bytes: Long?): String {
-    if (bytes == null) return "tidak diketahui"
-    return when {
-        bytes >= 1024L * 1024L -> "%.2f MB".format(bytes / (1024.0 * 1024.0))
-        bytes >= 1024L -> "%.1f KB".format(bytes / 1024.0)
-        else -> "$bytes B"
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(resolver: ContentResolver) {
+fun HomeScreen(resolver: ContentResolver, onOpenScene: () -> Unit) {
     var model by remember { mutableStateOf<ImportedModel?>(null) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -94,6 +97,13 @@ fun HomeScreen(resolver: ContentResolver) {
                 Text("Import 3D Model")
             }
 
+            OutlinedButton(
+                onClick = onOpenScene,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Paste HTML three.js → GLB")
+            }
+
             model?.let { m ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -111,7 +121,7 @@ fun HomeScreen(resolver: ContentResolver) {
                     }
                 }
 
-                // Tombol konversi sengaja dinonaktifkan: pipeline konversi belum diimplementasikan.
+                // Tombol konversi file tetap nonaktif: pipeline untuk format ini belum diimplementasikan.
                 Button(
                     onClick = {},
                     enabled = false,

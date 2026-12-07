@@ -39,3 +39,11 @@ app/src/main/java/com/nl/converter3d/
 ```
 
 Modul lain dari spesifikasi (`importer/`, `converter/`, `exporter/`, `viewer/`, `materials/`, `storage/`) akan ditambahkan saat fiturnya diimplementasikan.
+
+## Fitur baru di v0.2.0
+
+- **Paste HTML three.js → GLB**: tempel HTML yang berisi scene three.js, tekan Render, lalu Export GLB.
+  - Scene harus tersedia sebagai `window.scene = scene;` di HTML Anda.
+  - three.js v0.176.0 dimuat dari CDN jsDelivr, jadi fitur ini membutuhkan koneksi internet.
+  - Hasil export divalidasi dengan `GlbValidator` sebelum disimpan. Scene tanpa mesh dibatalkan.
+  - Shader kustom dan efek post-processing tidak ikut terekspor oleh `GLTFExporter`.
